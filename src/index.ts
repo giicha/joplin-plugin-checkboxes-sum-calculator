@@ -1,16 +1,24 @@
 import joplin from 'api';
+import { SettingItemType } from 'api/types';
 
 joplin.plugins.register({
 	onStart: async function() {
+		await joplin.settings.registerSettings({
+			'isPanelVisible': {
+				value: true, // visibility on a first start
+				type: SettingItemType.Bool,
+				public: false,
+				label: 'Is Checkbox Sum Panel Visible',
+			},
+		});
+
 		const panels = joplin.views.panels;
 		const view = await panels.create('checkbox_sum_panel');
-		
-		// Variable to track panel visibility state (open by default)
-		let isPanelVisible = true;
 
-		// Set initial HTML template layout structure
+		let isPanelVisible: boolean = await joplin.settings.value('isPanelVisible');
+
 		await panels.setHtml(view, '<div style="padding: 10px; font-family: sans-serif;"><h3>Checked Sum:</h3><h1 style="color: #2da44e; font-size: 36px; margin: 0;"><b>0</b></h1></div>');
-		await panels.show(view);
+		await (panels as any).show(view, isPanelVisible);
 
 		// Helper function to strip HTML tags and web spaces from string content safely
 		function stripHtml(html: string): string {
@@ -300,11 +308,10 @@ joplin.plugins.register({
 			iconName: 'fas fa-plus-square',
 			execute: async () => {
 				isPanelVisible = !isPanelVisible;
+				await joplin.settings.setValue('isPanelVisible', isPanelVisible);
+				await (panels as any).show(view, isPanelVisible);
 				if (isPanelVisible) {
-					await panels.show(view);
 					updateSum();
-				} else {
-					await panels.hide(view);
 				}
 			},
 		});
@@ -330,6 +337,8 @@ joplin.plugins.register({
 		});
 
 		// Initial application bootstrap calculation execution
-		updateSum();
+		if (isPanelVisible) {
+			updateSum();
+		}
 	},
 });
