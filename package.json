@@ -1,6 +1,6 @@
 {
   "name": "joplin-plugin-checkboxes-sum-calculator",
-  "version": "1.0.30",
+  "version": "1.0.31",
   "description": "Plugin for Joplin that summing up all numbers in strings, rows or cells with checked checkboxes.",
   "main": "dist/index.js",
   "keywords": [
