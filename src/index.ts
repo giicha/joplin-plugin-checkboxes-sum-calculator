@@ -196,11 +196,11 @@ joplin.plugins.register({
 						
 						let processedMd: string = cleanLine
 							.replace(/\*\*([\s\(\S\)]*?)\*\*/g, (m, boldText) => {
-								const shieldedText = boldText.replace(numberRegex, (num: string) => `<mark class="sum-ignored" style="background-color: #fff2a3; color: #5d4037; padding: 0 2px; border-radius: 2px; font-weight: bold;">${num}</mark>`);
+								const shieldedText = boldText.replace(numberRegex, (num: string) => `<mark class="sum-ignored" style="background-color: rgba(234, 179, 8, 0.18); color: #ca8a04; padding: 0 2px; border-radius: 2px; font-weight: bold;">${num}</mark>`);
 								return `<b>${shieldedText}</b>`;
 							})
 							.replace(/__([\s\(\S\)]*?)__/g, (m, boldText) => {
-								const shieldedText = boldText.replace(numberRegex, (num: string) => `<mark class="sum-ignored" style="background-color: #fff2a3; color: #5d4037; padding: 0 2px; border-radius: 2px; font-weight: bold;">${num}</mark>`);
+								const shieldedText = boldText.replace(numberRegex, (num: string) => `<mark class="sum-ignored" style="background-color: rgba(234, 179, 8, 0.18); color: #ca8a04; padding: 0 2px; border-radius: 2px; font-weight: bold;">${num}</mark>`);
 								return `<b>${shieldedText}</b>`;
 							});
 
@@ -226,9 +226,9 @@ joplin.plugins.register({
 							} else {
 								let markedPart = part;
 								if (isChecked) {
-									markedPart = part.replace(numberRegex, (num: string) => `<mark style="background-color: #d1f5d3; color: #1b5e20; padding: 0 2px; border-radius: 2px; font-weight: bold;">${num}</mark>`);
+									markedPart = part.replace(numberRegex, (num: string) => `<mark style="background-color: rgba(5, 150, 105, 0.14); color: #059669; padding: 0 2px; border-radius: 2px; font-weight: bold;">${num}</mark>`);
 								} else {
-									markedPart = part.replace(numberRegex, (num: string) => `<mark style="background-color: #f0f0f0; color: #666; padding: 0 2px; border-radius: 2px;">${num}</mark>`);
+									markedPart = part.replace(numberRegex, (num: string) => `<mark style="background-color: rgba(128, 128, 128, 0.12); color: var(--joplin-color-faded, #64748b); padding: 0 2px; border-radius: 2px;">${num}</mark>`);
 								}
 								lineFormattedParts.push(markedPart);
 							}
@@ -248,55 +248,108 @@ joplin.plugins.register({
 					}
 				}
 			}
-			// --- STEP 5: Build HTML nodes dynamically for the Details collection ---
+		// --- STEP 5: Build HTML nodes dynamically for the Details collection ---
 			let detailsHtml: string = '';
 			if (detailsLines.length > 0) {
-				detailsHtml = `<h4 style="margin-top: 20px; margin-bottom: 5px; color: #666; border-top: 1px solid #ddd; padding-top: 10px;">Details:</h4>`;
-				detailsHtml += `<ul style="padding-left: 20px; margin: 0; font-size: 14px; color: #333; line-height: 1.4;">`;
+				const bracketColor = 'var(--joplin-divider-color, rgba(128, 128, 128, 0.3))';
+				const capStyle = `position: absolute; left: 0; width: 1px; height: 2px; background: ${bracketColor};`;
+
+				detailsHtml = `
+					<div style="margin-top: 12px;">
+						<div style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--joplin-color-faded, #64748b); margin-bottom: 4px;">
+							Details
+						</div>
+						<div style="display: flex; flex-direction: column; gap: 3px;">
+				`;
 				for (const line of detailsLines) {
-					detailsHtml += `<li style="margin-bottom: 4px;">${line}</li>`;
+					detailsHtml += `
+						<div style="
+							position: relative;
+							padding: 3px 6px 3px 8px;
+							border-left: 2px solid ${bracketColor};
+							font-size: 12px;
+							color: var(--joplin-color, #1e293b);
+							line-height: 1.35;
+							word-break: break-word;
+						">
+							<span style="${capStyle} top: 0;"></span>
+							${line}
+							<span style="${capStyle} bottom: 0;"></span>
+						</div>
+					`;
 				}
-				detailsHtml += `</ul>`;
+				detailsHtml += `</div></div>`;
 			}
 
 			const displayCheckedSum: number = Number(totalCheckedSum.toFixed(2));
 			const displayUncheckedSum: number = Number(totalUncheckedSum.toFixed(2));
 			const displayGrandTotalSum: number = Number((totalCheckedSum + totalUncheckedSum).toFixed(2));
 
-			// --- STEP 6: Render Analytics Summary ---
+			// --- STEP 6: Render Analytics Summary (Compact Vertical) ---
 			const analyticsHtml: string = `
-				<div style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #bbb; font-size: 13px; color: #444; line-height: 1.6;">
-					<div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-						<span>Сhecked:</span>
-						<span style="color: #2da44e; font-weight: bold;">${displayCheckedSum}</span>
+				<div style="
+					margin-top: 10px;
+					padding: 5px 8px;
+					background: rgba(128, 128, 128, 0.03);
+					border-top: 1px solid var(--joplin-divider-color, rgba(128, 128, 128, 0.15));
+					border-bottom: 1px solid var(--joplin-divider-color, rgba(128, 128, 128, 0.15));
+					display: flex;
+					flex-direction: column;
+					gap: 3px;
+					line-height: 1.2;
+					font-variant-numeric: tabular-nums;
+				">
+					<div>
+						<div style="font-size: 9px; text-transform: uppercase; color: var(--joplin-color-faded, #64748b);">Checked</div>
+						<div style="font-size: 13px; font-weight: 600; color: #059669;">${displayCheckedSum}</div>
 					</div>
-					<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-						<span>Unchecked:</span>
-						<span style="color: #c93b3b; font-weight: bold;">${displayUncheckedSum}</span>
+					<div style="border-top: 1px solid var(--joplin-divider-color, rgba(128, 128, 128, 0.1)); padding-top: 3px;">
+						<div style="font-size: 9px; text-transform: uppercase; color: var(--joplin-color-faded, #64748b);">Unchecked</div>
+						<div style="font-size: 13px; font-weight: 600; color: #64748b;">${displayUncheckedSum}</div>
 					</div>
-					<div style="display: flex; justify-content: space-between; color: #000; margin-top: 4px; padding: 2px 0;">
-						<span>Total:</span>
-						<span>${displayGrandTotalSum}</span>
+					<div style="border-top: 1px solid var(--joplin-divider-color, rgba(128, 128, 128, 0.1)); padding-top: 3px;">
+						<div style="font-size: 9px; text-transform: uppercase; color: var(--joplin-color-faded, #64748b);">Total</div>
+						<div style="font-size: 14px; font-weight: 700; color: var(--joplin-color, #0f172a);">${displayGrandTotalSum}</div>
 					</div>
 				</div>
 			`;
 
 			// --- STEP 7: Flush layout changes straight into the Joplin side UI view pane ---
 			await panels.setHtml(view, `
-				<div style="padding: 10px; font-family: sans-serif; box-sizing: border-box; height: 100vh; overflow-y: auto;">
-					<h3 style="margin-bottom: 5px; color: #555;">Checked Sum:</h3>
-					<h1 style="color: #2da44e; font-size: 36px; margin: 0;"><b>${displayCheckedSum}</b></h1>
+				<div style="
+					padding: 8px;
+					font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+					box-sizing: border-box;
+					height: 100vh;
+					overflow-y: auto;
+					color: var(--joplin-color, #1e293b);
+					background: var(--joplin-background-color, transparent);
+				">
+					<!-- Hero Checked Sum (Flat) -->
+					<div style="padding: 4px 2px 8px 2px; border-bottom: 1px solid var(--joplin-divider-color, rgba(128, 128, 128, 0.15));">
+						<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--joplin-color-faded, #64748b);">
+							Checked Sum
+						</div>
+						<div style="font-size: 28px; font-weight: 700; color: #059669; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums;">
+							${displayCheckedSum}
+						</div>
+					</div>
+
 					${detailsHtml}
 					${analyticsHtml}
-					<p style="font-size: 11px; color: #888; margin-top: 20px; border-top: 1px dashed #ccc; padding-top: 8px; line-height: 1.4; padding-bottom: 20px;">
-						<i>
-							Notice: <br>
-							• Same units required.No auto-convert.<br>						
-							• All numbers in the row are added up (e.g., model IDs or serial numbers), except those formatted in <strong style="font-weight: 900; color: #000; font-style: normal; font-size: 12px;">bold</strong>.<br>
-							• Counted numbers are highlighted in <span style="background-color: #d1f5d3; color: #1b5e20; padding: 0 2px; border-radius: 2px; font-weight: bold;">green</span>.<br>
-							• Ignored numbers are highlighted in <span style="background-color: #fff2a3; color: #5d4037; padding: 0 2px; border-radius: 2px; font-weight: bold;">yellow</span>.
-						</i>
-					</p>
+
+					<!-- Collapsible Notice (No Rounded Pills) -->
+					<details style="margin-top: 10px; font-size: 11px; color: var(--joplin-color-faded, #64748b);">
+						<summary style="cursor: pointer; user-select: none; font-weight: 600; padding: 4px 0; outline: none;">
+							Notice & Rules
+						</summary>
+						<div style="margin-top: 4px; padding-left: 6px; border-left: 2px solid var(--joplin-divider-color, rgba(128, 128, 128, 0.2)); line-height: 1.4;">
+							<div style="margin-bottom: 3px;">• Same units required. No auto-convert.</div>
+							<div style="margin-bottom: 3px;">• All numbers in the row are added up (e.g., model IDs), except those in <strong style="color: var(--joplin-color, #000);">bold</strong>.</div>
+							<div style="margin-bottom: 3px;">• Counted numbers are highlighted in <span style="color: #059669; font-weight: 700;">green</span>.</div>
+							<div>• Ignored numbers are highlighted in <span style="color: #ca8a04; font-weight: 600;">yellow</span>.</div>
+						</div>
+					</details>
 				</div>
 			`);
 		}
